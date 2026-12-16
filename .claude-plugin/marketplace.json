@@ -1,0 +1,15 @@
+{
+  "name": "research-workspace-plugins",
+  "description": "Research Workspace plugins for Kaggle and Modal research workflows",
+  "owner": {
+    "name": "Tung",
+    "email": "truongsontung@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "research-workspace",
+      "source": "./",
+      "description": "Multi-tenant MCP research service for dataset discovery, Kaggle notebook workflows, Modal compute jobs, experiment tracking, and research artifacts."
+    }
+  ]
+}

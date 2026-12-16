@@ -1,0 +1,112 @@
+---
+name: research-workspace
+description: Use Research Workspace for Kaggle and Modal research workflows, datasets, notebooks, compute jobs, experiments, artifacts, file transfer, and tenant-scoped task monitoring.
+---
+
+# Research Workspace
+
+Use this connected MCP service when the user asks to inspect or operate their Research Workspace.
+
+## Source alignment
+- Hosted application version: `1.1.0`.
+- MCP package version: `1.0.14` (independent version number).
+- Source repository: https://github.com/truongsontung/research-mcp
+- Inspected VPS source commit: `68107b11620dbf69c58f3cc70189752edb1d036a` (2026-12-16 +07).
+- The current server registers exactly **53 public tools**: **15 typed family tools and 38 individual tools**.
+- All **109 Kaggle/Modal provider operations** remain reachable; the 15 family tools expose 81 typed actions.
+- `platform_tool` is not a public tool. Do not infer hidden/internal tool names from old instructions.
+- The cross-provider model operations are three separate tools: `kaggle_model_list`, `model_registry`, and `model_evaluate`.
+
+## Public family tools
+Same-provider operations are grouped into these family tools:
+- `kaggle_competitions`
+- `kaggle_datasets`
+- `kaggle_jobs`
+- `kaggle_kernels`
+- `kaggle_remote`
+- `modal_jobs`
+- `modal_volumes`
+- `modal_gpu`
+- `modal_datasets`
+- `modal_training`
+- `modal_checkpoints`
+- `notebook`
+- `dataset_files`
+- `dataset_analysis`
+- `research_transfer`
+
+Each family uses an `action` plus typed `arguments`. The live input schema declares valid actions and their typed argument branches. Read the schema before calling; never guess actions or argument shapes.
+
+## Important individual tools
+- `get_profile`: authenticated tenant profile.
+- `resource_overview`: consolidated read-only Kaggle/Modal connectivity, Kaggle quota, Modal status/usage, and shared VPS workspace resource checks.
+- `research_transfer_agent_file_upload`: direct host-chat attachment upload to Kaggle or Modal using the host's file-parameter mechanism (`_meta["openai/fileParams"] = ["files"]`).
+- `research_transfer_inbox_list`: list the authenticated tenant's Research Inbox files and their Kaggle/Modal storage references.
+- `kaggle_model_list`, `model_registry`, `model_evaluate`: distinct model operations; keep them individual.
+- `kaggle_search`, `kaggle_remote_execute`, `kaggle_file_upload`, `kaggle_file_delete`, `kaggle_forum_topics`, `kaggle_accelerator_verify`, `kaggle_to_modal_transfer`.
+- `artifact_list`, `artifact_preview`, `artifact_read`.
+- `document_read`, `document_search`, `document_summarize`, `document_extract_tables`.
+- `experiment_create`, `experiment_log`, `experiment_compare`, `experiment_report`, `experiment_run_update`, `experiment_run_delete`, `experiment_delete`.
+- `job_subscribe`, `event_history`, `event_replay`.
+- `tenant_data_inventory`, `tenant_research_data_delete`, `tenant_credentials_remove`, `workspace_cleanup`.
+- `task_ui`, `task_ui_refresh`.
+
+The complete public list is in the package README and may be verified from the live `tools/list` response.
+
+## File upload — critical routing
+- For an attachment visible in the current host chat, call `research_transfer_agent_file_upload`; do not attempt to pass a `/mnt/data` or other model-sandbox path to a VPS workspace tool.
+- Supply the attachment through the declared `files` file-parameter input, using the host-provided `{download_url, file_id, mime_type?, file_name?}` values. Never invent or transform these values.
+- `confirm_action` must be true only after the user has requested the transfer. Without it, the tool is preview-only and fetches no file bytes.
+- Report success only when the tool returns `ok=true`. Preserve `session_id` after interruption and use the same tool's resume/session behavior as declared.
+- The transfer engine streams in chunks, enforces SSRF checks and verifies chunk/full-file SHA-256; the VPS does not need to store the complete attachment.
+
+## Kaggle Research Inbox and dataset references
+- Default Kaggle Research Inbox behavior is **one private Kaggle Dataset per uploaded file** (`research-file-<tenant>-<random>`), not one shared Dataset.
+- Use `research_transfer_inbox_list(destination="kaggle")` to read the current file listing from Kaggle. Archive files may appear as extracted files; use `uploaded_as` to see the original uploaded filename.
+- For `kaggle_remote` dataset actions, pass `dataset_ref` as `owner/dataset-slug` (no `/version` suffix). The live server validates the base slug format. Use the separately returned `versioned_ref` or action-specific version input only when required by that action's schema.
+- New per-file datasets have their original relative path, without `inbox/`; legacy shared-dataset files may still be listed with `legacy=true` under `inbox/`.
+- Modal Inbox files remain under `inbox/` within the tenant's Modal Volume.
+
+## Task UI — native MCP App
+- Call `task_ui` when the user asks to open the Research Workspace Task UI.
+- Current resource URI: `ui://research-workspace/tasks-v6.html`; old resource aliases support cached clients.
+- The widget bundles the official MCP Apps SDK and performs `ui/initialize` and `ui/notifications/initialized`.
+- MCP App mounting uses initialize-first flow; `server/discover` is intentionally rejected because that fallback can prevent widget mounting.
+- Active tasks appear first; history is collapsible. Refresh every 5 seconds while tasks are active, every 15 seconds while idle, and pause polling for hidden views.
+- `task_ui_refresh` is an app-only data operation and intentionally does not remount the widget.
+- Status values such as `Succeeded` are normalized for the totals, and available failure details are shown for failed Kaggle/Modal tasks.
+- UI reads only the authenticated tenant's task data. Opening or refreshing is read-only; it does not create, start, cancel, or modify tasks.
+- The standalone HTTP Task Dashboard is disabled/removed. Do not direct users to dashboard URLs.
+
+## Safe operating rules
+- Use only the authenticated tenant's provider connections and workspace. Never query another tenant.
+- Never reveal API keys, OAuth tokens, passwords, invite codes, or secrets.
+- Start broad status checks with `get_profile` and/or `resource_overview(provider="both")`.
+- For same-provider grouped operations, select only an action and argument shape present in that family's current schema.
+- For background operations, report the task/job ID and track it until a terminal state. Queued or Running is not complete. Retrieve logs/results where supported; do not launch duplicates.
+- Event names are `platform.job.started`, `platform.job.finished`, and `platform.job.failed`. Event history is not the same as an active webhook subscription; `job_subscribe` requires a valid HMAC secret and callback verification.
+- Estimate cost and obtain explicit user approval before billable Modal/GPU work or chargeable operations.
+- For destructive operations, explain the target and use the server's preview/confirmation flow. `tenant_research_data_delete` can scope an allowed category to one project and binds confirmation to the preview.
+- The workspace ceiling is a shared 50 GiB VPS-wide pool across all tenants and owner, not 50 GiB per tenant.
+- Do not claim an operation succeeded unless the tool result confirms it.
+
+## Typical research workflow
+1. Inspect the authenticated profile and combined resource overview.
+2. Search Kaggle and inspect dataset metadata before downloading.
+3. For attached files, use the direct attachment-upload tool; for an existing Research Inbox item, retrieve its `dataset_ref` and use that base `owner/slug` in Kaggle Remote.
+4. Inspect or validate notebook files before execution.
+5. Estimate costs and obtain approval before billable compute or resource mutation.
+6. Submit a bounded job using the appropriate family tool/action.
+7. Track the returned task/job ID through terminal status; retrieve logs and results.
+8. Record experiment parameters, metrics, data/code hashes, and artifacts where appropriate.
+
+## Transport, authentication, and policy
+- Transport: Streamable HTTP at `https://freeforyou.win/mcp`.
+- OAuth authorization: https://freeforyou.win/oauth/authorize
+- OAuth token: https://freeforyou.win/oauth/token
+- OAuth DCR: https://freeforyou.win/oauth/register
+- Privacy: https://freeforyou.win/mcp/privacy
+- Terms: https://freeforyou.win/mcp/terms
+- Support: https://freeforyou.win/mcp/contact
+
+This package contains listing metadata and usage guidance only. It does not deploy the server or bundle credentials.

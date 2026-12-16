@@ -1,0 +1,20 @@
+{
+  "name": "research-workspace",
+  "version": "1.0.14",
+  "description": "Research Workspace is a multi-tenant MCP service for dataset discovery, Kaggle notebook workflows, Modal compute jobs, experiment tracking, and research artifacts.",
+  "author": {
+    "name": "Tung",
+    "email": "truongsontung@gmail.com"
+  },
+  "homepage": "https://freeforyou.win/mcp",
+  "repository": "https://github.com/truongsontung/research-mcp",
+  "keywords": [
+    "research",
+    "Kaggle",
+    "Modal",
+    "datasets",
+    "notebooks",
+    "experiments",
+    "machine-learning"
+  ]
+}
