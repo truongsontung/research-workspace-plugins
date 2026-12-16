@@ -8,6 +8,8 @@ at `https://freeforyou.win/mcp` — nothing runs locally beyond the skill
 instructions, and every tool call executes on the hosted service under the
 signed-in tenant's own Kaggle/Modal credentials.
 
+Research Workspace lets your AI assistant run real research workloads end to end: discover and profile Kaggle datasets, build and execute notebooks on Kaggle GPUs/TPUs, launch Modal GPU jobs with persistent Volumes, track experiments, and move large files directly between your machine, Kaggle, and Modal — all through one hosted MCP server with OAuth 2.1 tenant isolation. Every operation is exposed as a typed tool with honest destructive/read-only annotations and confirmation gates for anything billable or irreversible. Credentials stay in a per-tenant encrypted vault, tenants are strictly isolated, and an interactive Task UI widget tracks active jobs first (auto-refreshing) with collapsible history — in ChatGPT, Claude, and Claude Code alike.
+
 ## Install
 
 ```bash
