@@ -27,10 +27,10 @@ Use this connected MCP service when the user asks to inspect or operate their Re
 - If `search` returns `Unknown tool`, the current tenant may not have Kaggle or Modal credentials linked yet (only `sciviz_*` tools are enabled until a key is added on `/mcp/oauth/connect`).
 
 ## Modal workspace rule & common call patterns
-- **Always pass `workspace` explicitly** when inspecting or modifying a specific Modal Volume (e.g. `truongsontung`). `workspace: "auto"` selects the configured profile with the **highest remaining monthly budget**, which may differ from the profile shown in `get_profile`. Always verify `workspace_used` in the response.
+- **A tenant may configure 1, 2, or more Modal workspaces.** When inspecting or modifying a specific Modal Volume, **always pass `workspace` explicitly** using one of the profile names returned by `get_profile` / `resource_overview` / `profiles`. `workspace: "auto"` selects the configured profile with the **highest remaining monthly budget**, which may differ from the default profile. Always verify `workspace_used` in the response.
 - Common compact calls inside `execute`:
   - Compact status check: `return await rw.resource_overview({ provider: "both", summary: true });`
-  - List Volumes in an explicit workspace: `return await rw.modal_volumes({ action: "list", arguments: { workspace: "truongsontung" } });`
+  - List Volumes in an explicit workspace: `return await rw.modal_volumes({ action: "list", arguments: { workspace: "<workspace_name>" } });`
   - List recent Modal or Kaggle jobs: `return await rw.modal_jobs({ action: "list", arguments: { limit: 10 } });` / `return await rw.kaggle_jobs({ action: "list", arguments: { limit: 10 } });`
   - Compact artifact list: `return await rw.artifact_list({ max_results: 20, summary: true });`
 
