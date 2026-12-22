@@ -9,13 +9,22 @@ Use this connected MCP service when the user asks to inspect or operate their Re
 
 ## Source alignment
 - Hosted application version: `1.1.0`.
-- MCP package version: `1.0.14` (independent version number).
+- Plugin package version: `1.0.25` (independent version number).
 - Source repository: https://github.com/truongsontung/research-mcp
-- Inspected VPS source commit: `68107b11620dbf69c58f3cc70189752edb1d036a` (2026-12-16 +07).
-- The current server registers exactly **53 public tools**: **15 typed family tools and 38 individual tools**.
+- Inspected VPS source commit: `c1ec306a66c45e0c133d4c2fcb6cee2b24871ed7` (2026-12-22 +08).
+- The server registers **81 public tools**: **53 Research Workspace tools** (15 typed family tools + 38 individual tools, including `modal_workspace_sync`) and **28 integrated Scientific Visualizer (`sciviz_*`) tools**.
+- **Credential-gated discovery**: unauthenticated requests and tenants without Kaggle or Modal credentials see only the **28 `sciviz_*` tools** (and no events); authenticated owners and tenants with Kaggle or Modal credentials see all **81 tools** and **3 job-lifecycle events**.
 - All **109 Kaggle/Modal provider operations** remain reachable; the 15 family tools expose 81 typed actions.
 - `platform_tool` is not a public tool. Do not infer hidden/internal tool names from old instructions.
 - The cross-provider model operations are three separate tools: `kaggle_model_list`, `model_registry`, and `model_evaluate`.
+
+## Code Mode workflow (`https://freeforyou.win/mcp?mode=code`)
+- This plugin connects in **Code Mode**, exposing `search` and `execute` (plus `task_ui` and `task_ui_refresh` when full access is enabled).
+- **Step 1 — Discover:** call `search(query="<keyword>")` (or `search(query="")` to list all tools available to this tenant).
+- **Step 2 — Inspect schema:** call `search(tool_name="<exact_name>")` to read the compact parameter schema and `action` enum before writing code.
+- **Step 3 — Execute:** call `execute(code="...")` with async JavaScript using `await rw.<tool_name>(args)`. Chain calls and filter large outputs inside the sandbox; `return` only the final result.
+- The sandbox is isolated and permission-less (Deno 2: no network, filesystem, or env access). Confirmation gates (`confirm_action: true`) and tenant isolation are enforced server-side for every `rw.*` call.
+- If `search` returns `Unknown tool`, the current tenant may not have Kaggle or Modal credentials linked yet (only `sciviz_*` tools are enabled until a key is added on `/mcp/oauth/connect`).
 
 ## Public family tools
 Same-provider operations are grouped into these family tools:
@@ -69,7 +78,7 @@ The complete public list is in the package README and may be verified from the l
 
 ## Task UI — native MCP App
 - Call `task_ui` when the user asks to open the Research Workspace Task UI.
-- Current resource URI: `ui://research-workspace/tasks-v6.html`; old resource aliases support cached clients.
+- Current resource URI: `ui://research-workspace/tasks-v7.html`; old resource aliases support cached clients.
 - The widget bundles the official MCP Apps SDK and performs `ui/initialize` and `ui/notifications/initialized`.
 - MCP App mounting uses initialize-first flow; `server/discover` is intentionally rejected because that fallback can prevent widget mounting.
 - Active tasks appear first; history is collapsible. Refresh every 5 seconds while tasks are active, every 15 seconds while idle, and pause polling for hidden views.
@@ -101,7 +110,8 @@ The complete public list is in the package README and may be verified from the l
 8. Record experiment parameters, metrics, data/code hashes, and artifacts where appropriate.
 
 ## Transport, authentication, and policy
-- Transport: Streamable HTTP at `https://freeforyou.win/mcp`.
+- Transport (Code Mode default for this plugin): Streamable HTTP at `https://freeforyou.win/mcp?mode=code`.
+- Standard individual-tool endpoint (optional): `https://freeforyou.win/mcp`.
 - OAuth authorization: https://freeforyou.win/oauth/authorize
 - OAuth token: https://freeforyou.win/oauth/token
 - OAuth DCR: https://freeforyou.win/oauth/register

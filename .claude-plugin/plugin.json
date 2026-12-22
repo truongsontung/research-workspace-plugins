@@ -1,12 +1,12 @@
 {
   "name": "research-workspace",
-  "version": "1.0.14",
-  "description": "Research Workspace is a multi-tenant MCP service for dataset discovery, Kaggle notebook workflows, Modal compute jobs, experiment tracking, and research artifacts.",
+  "version": "1.0.25",
+  "description": "Research Workspace Claude Code plugin using Code Mode (search + execute) for low-token access to Kaggle, Modal, Task UI, and Scientific Visualizer (28 sciviz_* tools by default; full 81 tools when Kaggle or Modal credentials are linked).",
   "author": {
     "name": "Tung",
     "email": "truongsontung@gmail.com"
   },
-  "homepage": "https://freeforyou.win/mcp",
+  "homepage": "https://freeforyou.win/mcp?mode=code",
   "repository": "https://github.com/truongsontung/research-mcp",
   "keywords": [
     "research",
@@ -15,6 +15,8 @@
     "datasets",
     "notebooks",
     "experiments",
-    "machine-learning"
+    "machine-learning",
+    "scientific-visualizer",
+    "code-mode"
   ]
 }

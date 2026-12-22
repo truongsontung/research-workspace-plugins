@@ -9,7 +9,7 @@
     {
       "name": "research-workspace",
       "source": "./",
-      "description": "Multi-tenant MCP research service for dataset discovery, Kaggle notebook workflows, Modal compute jobs, experiment tracking, and research artifacts."
+      "description": "Multi-tenant Research Workspace MCP plugin using Code Mode (search + execute) for low-token access to Kaggle, Modal, Task UI, and Scientific Visualizer workflows (credential-gated: 28 sciviz_* tools by default, full 81 tools with Kaggle or Modal credentials)."
     }
   ]
 }

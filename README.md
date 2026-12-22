@@ -4,9 +4,15 @@ This repository contains only the **plugin declaration** for Research
 Workspace (marketplace catalog, plugin manifest, MCP server configuration,
 usage skill, and logo). It does not contain the MCP server implementation.
 The plugin connects Claude Code to the hosted Research Workspace MCP server
-at `https://freeforyou.win/mcp` — nothing runs locally beyond the skill
-instructions, and every tool call executes on the hosted service under the
-signed-in tenant's own Kaggle/Modal credentials.
+at `https://freeforyou.win/mcp?mode=code` (**Code Mode**) — nothing runs locally
+beyond the skill instructions, and every tool call executes on the hosted
+service under the signed-in tenant's own credentials.
+
+Code Mode keeps static tool context tiny by exposing only `search` and `execute`
+(plus `task_ui` and `task_ui_refresh` when full access is enabled) instead of
+loading all 81 tool schemas into every conversation turn. Multi-step calls and
+filtering execute inside an isolated, permission-less Deno 2 sandbox on the
+server (`await rw.<tool>(args)`), returning only the final result.
 
 Research Workspace lets your AI assistant run real research workloads end to end: discover and profile Kaggle datasets, build and execute notebooks on Kaggle GPUs/TPUs, launch Modal GPU jobs with persistent Volumes, track experiments, and move large files directly between your machine, Kaggle, and Modal — all through one hosted MCP server with OAuth 2.1 tenant isolation. Every operation is exposed as a typed tool with honest destructive/read-only annotations and confirmation gates for anything billable or irreversible. Credentials stay in a per-tenant encrypted vault, tenants are strictly isolated, and an interactive Task UI widget tracks active jobs first (auto-refreshing) with collapsible history — in ChatGPT, Claude, and Claude Code alike.
 
@@ -33,18 +39,26 @@ manually. Each signed-in user sees only their own tenant's data.
 
 ## What you get
 
-- 53 hosted MCP tools (grouped into family tools per provider resource,
-  plus individual tools) for Kaggle datasets/notebooks/TPU, Modal GPU
-  jobs/volumes, experiment tracking, chunked file transfer, and workspace
-  administration.
-- The `research-workspace` skill with operating rules (cost approval,
-  confirmation gates, task lifecycle tracking).
-- In hosts with MCP Apps support, the interactive Task UI widget for
-  monitoring active and historical tasks.
+- **Code Mode (`?mode=code`)**: `search` + `execute` (`~3.5k` chars instead of
+  `~94k–126k` chars of full tool schemas), plus native `task_ui` and
+  `task_ui_refresh` for authenticated accounts with Kaggle or Modal credentials.
+- **Credential-gated discovery**:
+  - Unauthenticated or tenant without Kaggle/Modal credentials → **28 built-in
+    Scientific Visualizer tools (`sciviz_*`)** only.
+  - Authenticated owner or tenant with Kaggle or Modal credentials → **all 81
+    tools** (53 Research Workspace + 28 `sciviz_*`) and **3 job-lifecycle events**.
+- Optional Kaggle/Modal API tokens can be added or updated anytime inside the
+  collapsible drawer on the OAuth sign-in page (`/oauth/authorize` or
+  `/mcp/oauth/connect`).
+- The `research-workspace` skill with Code Mode routing, cost approval,
+  confirmation gates, and task lifecycle tracking.
+- In hosts with MCP Apps support, the interactive Task UI widget (`tasks-v7.html`)
+  for monitoring active and historical tasks.
 
 ## Links
 
-- Hosted MCP endpoint: https://freeforyou.win/mcp
+- Hosted MCP endpoint (Code Mode, used by this plugin): https://freeforyou.win/mcp?mode=code
+- Standard individual-tool endpoint (81 tools, per-tool permissions): https://freeforyou.win/mcp
 - Support: https://freeforyou.win/mcp/contact
 - Privacy: https://freeforyou.win/mcp/privacy
 - Terms: https://freeforyou.win/mcp/terms

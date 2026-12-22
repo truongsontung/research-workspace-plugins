@@ -2,7 +2,7 @@
   "mcpServers": {
     "research-workspace": {
       "type": "http",
-      "url": "https://freeforyou.win/mcp"
+      "url": "https://freeforyou.win/mcp?mode=code"
     }
   }
 }
