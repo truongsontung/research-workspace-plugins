@@ -1,7 +1,7 @@
 {
   "name": "research-workspace",
-  "version": "1.0.25",
-  "description": "Research Workspace Claude Code plugin using Code Mode (search + execute) for low-token access to Kaggle, Modal, Task UI, and Scientific Visualizer (28 sciviz_* tools by default; full 81 tools when Kaggle or Modal credentials are linked).",
+  "version": "1.0.26",
+  "description": "Research Workspace MCP plugin using Code Mode (?mode=code: search + execute) for Claude, ChatGPT, and Gemini. Low-token access to Kaggle, Modal, Task UI, and Scientific Visualizer (28 sciviz_* tools by default; full 81 tools when Kaggle or Modal credentials are linked).",
   "author": {
     "name": "Tung",
     "email": "truongsontung@gmail.com"
@@ -17,6 +17,9 @@
     "experiments",
     "machine-learning",
     "scientific-visualizer",
-    "code-mode"
+    "code-mode",
+    "claude",
+    "chatgpt",
+    "gemini"
   ]
 }

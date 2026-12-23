@@ -1,6 +1,6 @@
 ---
 name: research-workspace
-description: Use Research Workspace for Kaggle and Modal research workflows, datasets, notebooks, compute jobs, experiments, artifacts, file transfer, and tenant-scoped task monitoring.
+description: Use Research Workspace for Kaggle and Modal research workflows, datasets, notebooks, compute jobs, experiments, artifacts, file transfer, Scientific Visualizer, and tenant-scoped task monitoring.
 ---
 
 # Research Workspace
@@ -9,9 +9,9 @@ Use this connected MCP service when the user asks to inspect or operate their Re
 
 ## Source alignment
 - Hosted application version: `1.1.0`.
-- Plugin package version: `1.0.25` (independent version number).
+- Plugin package version: `1.0.26` (independent package version).
 - Source repository: https://github.com/truongsontung/research-mcp
-- Inspected VPS source commit: `c1ec306a66c45e0c133d4c2fcb6cee2b24871ed7` (2026-12-22 +08).
+- Inspected VPS source commit: `e374dfe83d3ec9a988bff08c640490626127f977` (2026-12-23 +08).
 - The server registers **81 public tools**: **53 Research Workspace tools** (15 typed family tools + 38 individual tools, including `modal_workspace_sync`) and **28 integrated Scientific Visualizer (`sciviz_*`) tools**.
 - **Credential-gated discovery**: unauthenticated requests and tenants without Kaggle or Modal credentials see only the **28 `sciviz_*` tools** (and no events); authenticated owners and tenants with Kaggle or Modal credentials see all **81 tools** and **3 job-lifecycle events**.
 - All **109 Kaggle/Modal provider operations** remain reachable; the 15 family tools expose 81 typed actions.
@@ -23,11 +23,12 @@ Use this connected MCP service when the user asks to inspect or operate their Re
 - **Step 1 — Discover:** call `search(query="<keyword>")` (or `search(query="")` to list all tools available to this tenant).
 - **Step 2 — Inspect schema:** call `search(tool_name="<exact_name>")` to read the compact parameter schema and `action` enum before writing code.
 - **Step 3 — Execute:** call `execute(code="...")` with async JavaScript using `await rw.<tool_name>(args)`. Chain calls and filter large outputs inside the sandbox; `return` only the final result.
-- The sandbox is isolated and permission-less (Deno 2: no network, filesystem, or env access). Confirmation gates (`confirm_action: true`) and tenant isolation are enforced server-side for every `rw.*` call.
+- The sandbox is isolated and permission-less (Deno 2: no network, filesystem, or env access; default 30s timeout, max 50 RPC calls per run). Confirmation gates (`confirm_action: true`) and tenant isolation are enforced server-side for every `rw.*` call.
 - If `search` returns `Unknown tool`, the current tenant may not have Kaggle or Modal credentials linked yet (only `sciviz_*` tools are enabled until a key is added on `/mcp/oauth/connect`).
 
 ## Modal workspace rule & common call patterns
 - **A tenant may configure 1, 2, or more Modal workspaces.** When inspecting or modifying a specific Modal Volume, **always pass `workspace` explicitly** using one of the profile names returned by `get_profile` / `resource_overview` / `profiles`. `workspace: "auto"` selects the configured profile with the **highest remaining monthly budget**, which may differ from the default profile. Always verify `workspace_used` in the response.
+- CPU-only Modal jobs report `gpu_count: 0` and `requested_count: 0`.
 - Common compact calls inside `execute`:
   - Compact status check: `return await rw.resource_overview({ provider: "both", summary: true });`
   - List Volumes in an explicit workspace: `return await rw.modal_volumes({ action: "list", arguments: { workspace: "<workspace_name>" } });`
@@ -35,7 +36,7 @@ Use this connected MCP service when the user asks to inspect or operate their Re
   - Compact artifact list: `return await rw.artifact_list({ max_results: 20, summary: true });`
 
 ## Public family tools
-Same-provider operations are grouped into these family tools:
+Same-provider operations are grouped into these 15 family tools:
 - `kaggle_competitions`
 - `kaggle_datasets`
 - `kaggle_jobs`
@@ -60,15 +61,14 @@ Each family uses an `action` plus typed `arguments`. The live input schema decla
 - `research_transfer_agent_file_upload`: direct host-chat attachment upload to Kaggle or Modal using the host's file-parameter mechanism (`_meta["openai/fileParams"] = ["files"]`).
 - `research_transfer_inbox_list`: list the authenticated tenant's Research Inbox files and their Kaggle/Modal storage references.
 - `kaggle_model_list`, `model_registry`, `model_evaluate`: distinct model operations; keep them individual.
-- `kaggle_search`, `kaggle_remote_execute`, `kaggle_file_upload`, `kaggle_file_delete`, `kaggle_forum_topics`, `kaggle_accelerator_verify`, `kaggle_to_modal_transfer`.
+- `kaggle_search`, `kaggle_remote_execute`, `kaggle_file_upload`, `kaggle_file_delete`, `kaggle_forum_topics`, `kaggle_accelerator_verify`, `kaggle_to_modal_transfer`, `modal_workspace_sync`.
 - `artifact_list`, `artifact_preview`, `artifact_read`.
 - `document_read`, `document_search`, `document_summarize`, `document_extract_tables`.
 - `experiment_create`, `experiment_log`, `experiment_compare`, `experiment_report`, `experiment_run_update`, `experiment_run_delete`, `experiment_delete`.
 - `job_subscribe`, `event_history`, `event_replay`.
 - `tenant_data_inventory`, `tenant_research_data_delete`, `tenant_credentials_remove`, `workspace_cleanup`.
 - `task_ui`, `task_ui_refresh`.
-
-The complete public list is in the package README and may be verified from the live `tools/list` response.
+- **28 Scientific Visualizer (`sciviz_*`) tools**: available by default even before linking Kaggle or Modal credentials (`sciviz_capabilities`, `sciviz_build_html`, `sciviz_build_visualization`, `sciviz_dynamics_solve`, `sciviz_thermal_solve`, `sciviz_fea_solve`, `sciviz_fea_solve_model`, `sciviz_fea_tank_solve`, `sciviz_fea_visualize`, `sciviz_assembly_solve`, `sciviz_forward_kinematics`, `sciviz_inverse_kinematics`, `sciviz_tank_analyze`, `sciviz_math_compute`, `sciviz_validate_html`, etc.).
 
 ## File upload — critical routing
 - For an attachment visible in the current host chat, call `research_transfer_agent_file_upload`; do not attempt to pass a `/mnt/data` or other model-sandbox path to a VPS workspace tool.
@@ -98,7 +98,7 @@ The complete public list is in the package README and may be verified from the l
 ## Safe operating rules
 - Use only the authenticated tenant's provider connections and workspace. Never query another tenant.
 - Never reveal API keys, OAuth tokens, passwords, invite codes, or secrets.
-- Start broad status checks with `get_profile` and/or `resource_overview(provider="both")`.
+- Start broad status checks with `get_profile` and/or `resource_overview(provider="both", summary=true)`.
 - For same-provider grouped operations, select only an action and argument shape present in that family's current schema.
 - For background operations, report the task/job ID and track it until a terminal state. Queued or Running is not complete. Retrieve logs/results where supported; do not launch duplicates.
 - Event names are `platform.job.started`, `platform.job.finished`, and `platform.job.failed`. Event history is not the same as an active webhook subscription; `job_subscribe` requires a valid HMAC secret and callback verification.
@@ -107,24 +107,17 @@ The complete public list is in the package README and may be verified from the l
 - The workspace ceiling is a shared 50 GiB VPS-wide pool across all tenants and owner, not 50 GiB per tenant.
 - Do not claim an operation succeeded unless the tool result confirms it.
 
-## Typical research workflow
-1. Inspect the authenticated profile and combined resource overview.
-2. Search Kaggle and inspect dataset metadata before downloading.
-3. For attached files, use the direct attachment-upload tool; for an existing Research Inbox item, retrieve its `dataset_ref` and use that base `owner/slug` in Kaggle Remote.
-4. Inspect or validate notebook files before execution.
-5. Estimate costs and obtain approval before billable compute or resource mutation.
-6. Submit a bounded job using the appropriate family tool/action.
-7. Track the returned task/job ID through terminal status; retrieve logs and results.
-8. Record experiment parameters, metrics, data/code hashes, and artifacts where appropriate.
-
 ## Transport, authentication, and policy
 - Transport (Code Mode default for this plugin): Streamable HTTP at `https://freeforyou.win/mcp?mode=code`.
 - Standard individual-tool endpoint (optional): `https://freeforyou.win/mcp`.
-- OAuth authorization: https://freeforyou.win/oauth/authorize
-- OAuth token: https://freeforyou.win/oauth/token
-- OAuth DCR: https://freeforyou.win/oauth/register
+- OAuth 2.1 with RFC 7591 Dynamic Client Registration (DCR) and PKCE:
+  - Authorization: `https://freeforyou.win/oauth/authorize`
+  - Token: `https://freeforyou.win/oauth/token`
+  - Registration (DCR): `https://freeforyou.win/oauth/register` (returns `grant_types`, `response_types`, and `client_secret_expires_at: 0` when confidential)
+  - Credential management: `https://freeforyou.win/mcp/oauth/connect`
+- Supported OAuth redirect hosts include Claude, ChatGPT, and Gemini (`oauth-redirect.googleusercontent.com`, `oauth-redirect-sandbox.googleusercontent.com`, `oauth-redirect-test.googleusercontent.com` on `/r/` and `/a/` paths).
 - Privacy: https://freeforyou.win/mcp/privacy
 - Terms: https://freeforyou.win/mcp/terms
 - Support: https://freeforyou.win/mcp/contact
 
-This package contains listing metadata and usage guidance only. It does not deploy the server or bundle credentials.
+This package contains listing metadata, installation guides, and usage guidance only. It does not deploy the server or bundle credentials.

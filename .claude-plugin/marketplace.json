@@ -1,6 +1,6 @@
 {
   "name": "research-workspace-plugins",
-  "description": "Research Workspace plugins for Kaggle and Modal research workflows",
+  "description": "Research Workspace Code Mode (?mode=code) plugin & installation guides for Claude, ChatGPT, and Gemini.",
   "owner": {
     "name": "Tung",
     "email": "truongsontung@gmail.com"
@@ -9,7 +9,7 @@
     {
       "name": "research-workspace",
       "source": "./",
-      "description": "Multi-tenant Research Workspace MCP plugin using Code Mode (search + execute) for low-token access to Kaggle, Modal, Task UI, and Scientific Visualizer workflows (credential-gated: 28 sciviz_* tools by default, full 81 tools with Kaggle or Modal credentials)."
+      "description": "Multi-tenant Research Workspace MCP plugin (v1.0.26) using Code Mode (search + execute) for low-token access to Kaggle, Modal, Task UI, and Scientific Visualizer workflows (credential-gated: 28 sciviz_* tools by default, full 81 tools with Kaggle or Modal credentials)."
     }
   ]
 }
