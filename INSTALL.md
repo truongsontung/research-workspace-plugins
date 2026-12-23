@@ -57,15 +57,23 @@ Copy [`.mcp.json`](./.mcp.json) into your project root:
 
 ---
 
-## 2. ChatGPT Web (Custom MCP Connector / Developer Mode)
+## 2. ChatGPT Web (Plugin ZIP Upload or Custom MCP Server)
 
-1. Open **Settings → Apps & Connectors** (enable **Developer mode** under Advanced settings if needed).
-2. Click **Create** / **Add MCP server**:
+### Option A: Upload Plugin `.zip` (Recommended — uses root `plugin.json` + `mcp.json`)
+
+1. Download this repository as a `.zip` from GitHub (**Code → Download ZIP**).
+2. In ChatGPT Web, open **Plugins → Add → New Plugin**.
+3. Drag and drop the `.zip` file (the root `plugin.json` and `mcp.json` declare the OpenAI Agent Plugins schema, `skills/`, `assets/logo.png`, and `https://freeforyou.win/mcp?mode=code` with OAuth DCR).
+4. Click **Add plugin**, then sign in with your tenant invite code (`rc_...`) when prompted.
+
+### Option B: Add Custom MCP Server URL Directly
+
+1. In ChatGPT Web, open **Plugins → Add → Add custom MCP server** (or **Settings → Apps & Connectors** with Developer mode enabled).
+2. Enter:
    - **Name:** `Research Workspace`
    - **MCP Server URL:** `https://freeforyou.win/mcp?mode=code`
    - **Authentication:** `OAuth` (leave Client ID / Secret empty; DCR + PKCE are supported automatically)
-3. Click **Create / Connect**.
-4. In the browser popup, enter your tenant invite code to authorize the connection.
+3. Click **Create / Connect** and enter your tenant invite code (`rc_...`) in the browser popup.
 5. ChatGPT Web automatically supports:
    - Code Mode (`search` + `execute`)
    - Native **Task UI** widget (`ui://research-workspace/tasks-v7.html`)

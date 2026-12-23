@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "research-workspace": {
+      "type": "streamable-http",
+      "url": "https://freeforyou.win/mcp?mode=code",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://freeforyou.win/oauth/authorize",
+            "tokenUrl": "https://freeforyou.win/oauth/token",
+            "client": {
+              "mode": "dcr"
+            },
+            "registrationUrl": "https://freeforyou.win/oauth/register"
+          }
+        }
+      }
+    }
+  }
+}

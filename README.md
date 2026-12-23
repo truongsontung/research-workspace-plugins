@@ -27,7 +27,7 @@ To get your own isolated **Research Workspace tenant** (required to sign in via 
 | :--- | :--- | :--- |
 | **Claude Code** | `https://freeforyou.win/mcp?mode=code` | `claude plugin marketplace add truongsontung/research-workspace-plugins && claude plugin install research-workspace@research-workspace-plugins` |
 | **Claude Web / Desktop** | `https://freeforyou.win/mcp?mode=code` | Settings → Connectors → Add custom MCP URL (OAuth DCR) |
-| **ChatGPT Web** | `https://freeforyou.win/mcp?mode=code` | Settings → Apps & Connectors → Add MCP Server URL (OAuth DCR + PKCE) |
+| **ChatGPT Web** | `https://freeforyou.win/mcp?mode=code` | Plugins → Add → Upload repo `.zip` (`plugin.json` + `mcp.json`) **or** Add custom MCP server URL |
 | **Gemini Web** | `https://freeforyou.win/mcp?mode=code` | Settings → Connected Apps → Add Custom MCP URL (RFC 7591 DCR) |
 
 See **[`INSTALL.md`](./INSTALL.md)** for step-by-step instructions, credential linking, verification, and troubleshooting (including Gemini's hostname deduplication rule).
@@ -57,6 +57,8 @@ Instead of loading all 81 tool schemas into every conversation turn, Code Mode e
 │   ├── marketplace.json
 │   └── plugin.json
 ├── .mcp.json
+├── mcp.json
+├── plugin.json
 ├── INSTALL.md
 ├── README.md
 ├── assets/
