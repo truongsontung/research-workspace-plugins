@@ -1,7 +1,7 @@
 {
   "name": "research-workspace",
-  "version": "1.0.26",
-  "description": "Research Workspace MCP plugin using Code Mode (?mode=code: search + execute) for Claude, ChatGPT, and Gemini. Low-token access to Kaggle, Modal, Task UI, and Scientific Visualizer (28 sciviz_* tools by default; full 81 tools when Kaggle or Modal credentials are linked).",
+  "version": "1.0.27",
+  "description": "Research Workspace MCP plugin for Claude, ChatGPT, and Gemini. Supports Free tier (canonical Scientific Visualizer guides via sciviz_skill_search) and Pro tier (sciviz_project for staged Sculta CAD, assembly mates, FEA/thermal/dynamics simulation, and interactive 3D previews, plus optional Kaggle and Modal workflows).",
   "author": {
     "name": "Tung",
     "email": "truongsontung@gmail.com"
@@ -17,6 +17,9 @@
     "experiments",
     "machine-learning",
     "scientific-visualizer",
+    "sculta",
+    "cad",
+    "fea",
     "code-mode",
     "claude",
     "chatgpt",
