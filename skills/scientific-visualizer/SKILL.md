@@ -17,19 +17,21 @@ Available modules inside `sciviz_project`:
 - **`compute.dynamics`**: 1-DOF mass-spring-damper time-series response.
 - **`viewer.html`**: Interactive offline Three.js 3D viewport with camera orbit, joint controls, and download package.
 
-## Staged Industrial Design Workflow
-Structure product models under `src/cad/steps/` so each design layer is authored, verified, and refined independently before advancing:
+## Five-Step Industrial Design & Verification Loop
+Structure product models under `src/cad/steps/` and complete each pass in order:
 
-1. **Parameters & Interfaces (`00_params.sculta`)**
-   Define overall envelope, wall thicknesses (`>= 1.6–2.0 mm` enclosure, `>= 3.0 mm` load-bearing), draft angles, mating clearances (`0.20–0.40 mm` FDM), shaft/bore dimensions, and shared datum coordinates.
-2. **Primary Form & Proportions (`01_silhouette.sculta`)**
-   Establish sculptural, manufacturable massing using `loft`, `revolve`, `sweep`, `cone`, `bezier`, or `nurbs`. Shape taper, curvature, and stance cleanly so the silhouette reads balanced from front, side, top, and isometric views before adding fine features.
-3. **Functional Structure & Detailing (`02_features.sculta`)**
-   Add shells, internal structural ribs on load paths, mounting bosses, gussets, ventilation slots, fastener counterbores, grip textures, parting grooves, and boolean mating pockets for child parts or hardware. Verify every cutting or joining pass through `step_delta` (`delta_volume`, `components`, `watertight`, `bbox`).
-4. **Surface Finish & CMF (`03_polish.sculta`)**
-   Refine exposed edges with deliberate `bevel`/fillet radii (`R >= 1.0 mm` where appropriate), clean transitions between primary and secondary surfaces, subtle accent lines, and cohesive PBR materials (`mat(name, color=(r,g,b), metallic=, roughness=)`).
+1. **Analyze & Plan (`00_params.sculta`)**
+   Translate user intent and any reference image into explicit dimensions (stating assumptions when unscaled), wall thicknesses (`>= 1.6–2.0 mm` enclosure, `>= 3.0 mm` load-bearing), draft angles or FDM clearances (`0.20–0.40 mm`), shared datums, and Boolean operation order (`bevel` before `shell`, through-cutters taller than target walls).
+2. **Layered Build (`01_silhouette.sculta` → `02_features.sculta` → `03_polish.sculta`)**
+   Build primary sculpted form first (`loft`, `revolve`, `sweep`, `cone`, `bezier`, `nurbs`), then add shells, load-path ribs, bosses, vents, fastener bores, and mating pockets (`02_features`), and finish with edge `bevel`/fillet radii (`R >= 1.0 mm`), surface accents, and PBR materials (`mat()`) (`03_polish`).
+3. **Automated Quality Gates (`cad.sculta`)**
+   The server marks `cad.sculta` as **`failed`** (`summary.quality_gates`) if no parts export, any part is non-watertight, any single named part has `components > 1` (floating/detached geometry), or two named parts duplicate the same bounding box and volume. Fix every failure before advancing (use `params.cad_allow_non_watertight`, `params.cad_allow_detached`, or `params.cad_allow_duplicates` only when intentionally required).
+4. **Visual & Requirement Review**
+   Inspect `step_delta`, `part_metrics`, and the default 512×512 `quad` PNG against the original requirements/reference. Check proportions, attachments, cutouts, bevels, and sections. When anything misses intent, `patch` only the affected step file in `src/cad/steps/` and re-run.
+5. **Honest Handover**
+   Report pass/fail status per requirement with verified metrics, open limitations, and the returned `preview_url`.
 
-To adjust a detail (such as corner rounding, rib depth, or hole alignment), `patch` only the affected file in `src/cad/steps/` and re-run `cad.sculta`. Never edit generated files in `work/`.
+Never edit generated files in `work/`.
 
 ## Assembly Accuracy & Interference Checks
 - Keep separate named solids for distinct physical or moving components; union features belonging to the same monolithic molded part into a single watertight solid.
