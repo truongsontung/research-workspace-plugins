@@ -43,5 +43,6 @@ To adjust a detail (such as corner rounding, rib depth, or hole alignment), `pat
 
 ## Verification & Visual Inspection
 - After each CAD step run, review `step_delta` and `part_metrics` in `work/cad/summary.json` (`watertight`, `components`, `volume` change, `bbox`). Resolve every warning, detached fragment, non-watertight solid, or unintended zero-volume cut before continuing.
-- Keep `params.cad_png = false` during geometric iteration; enable `params.cad_png = true` with `'png'` in `params.cad_formats` only when visual inspection of a rendered preview is needed.
+- CAD export includes a single 512×512 `quad` (4-view) PNG preview by default (`params.cad_png = true`; set `false` to skip). Visually inspect the rendered PNG at key milestones (`01_silhouette` and `03_polish`/`build`) to catch proportion, attachment, and edge-refinement issues.
+- Treat `status: "fresh"`, `watertight: true`, and exported STEP/STL/GLB files as **geometry-export checks only** — they do not prove the design meets functional, ergonomic, attachment, or aesthetic intent.
 - After `action="build"`, inspect `pipeline_status`, confirm all downstream modules are fresh, report exact verified metrics and any physical limitations honestly, and deliver the returned `preview_url`.
