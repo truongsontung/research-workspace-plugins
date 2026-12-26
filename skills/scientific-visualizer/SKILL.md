@@ -6,7 +6,7 @@ description: Industrial product design, parametric CAD, precision assembly, engi
 # Scientific Visualizer — Product Design, CAD & Engineering
 
 ## Core Workspace & Capabilities
-Use **`sciviz_project`** to execute CAD, assembly kinematics, engineering simulation, 3D-print preparation, and interactive Three.js preview builds inside a structured project (`src/` → `work/` → `out/` + revision `history/`). Use `sciviz_skill_search` when you need reference guides, syntax specs, or templates.
+Use **`sciviz_project`** to execute CAD, assembly kinematics, engineering simulation, 3D-print preparation, and interactive Three.js preview builds inside a structured project (`src/` → `work/` → `out/` + revision `history/`). On Pro tier, read reference guides via MCP resources (`docs://research-workspace/scientific-visualizer-skill` and `docs://research-workspace/sculta-skill`); on Free tier, use `sciviz_skill_search`.
 
 Available modules inside `sciviz_project`:
 - **`cad.sculta`**: Parametric solid and multi-part assembly modeling in Sculta-Pipe DSL (mm, Z-up), exporting `GLB`, `STEP`, `STL`, and `SVG` with optional OCC macros (`occ_shell`, `occ_loft`, `occ_sweep`, `occ_thread`).
