@@ -75,6 +75,7 @@ Each family uses an `action` plus typed `arguments`. The live input schema decla
 - `kaggle_search`, `kaggle_remote_execute`, `kaggle_file_upload`, `kaggle_file_delete`, `kaggle_forum_topics`, `kaggle_accelerator_verify`, `kaggle_to_modal_transfer`.
 - `artifact_list`, `artifact_preview`, `artifact_read`.
 - `document_read`, `document_search`, `document_summarize`, `document_extract_tables`.
+- `paper_lookup` (Pro-only, read-only; no Kaggle/Modal required): search Crossref/arXiv (`action="search"`, `query`, `source="both"|"crossref"|"arxiv"`, `limit`) and deterministically verify citations (`action="verify"` with `doi`/`arxiv_id`/`title`/`author`/`year`, or `action="verify_batch"` up to 50 items — useful right after `kaggle_remote_summarize(summarize_kind="references")`).
 - `experiment_create`, `experiment_log`, `experiment_compare`, `experiment_report`, `experiment_run_update`, `experiment_run_delete`, `experiment_delete`.
 - `job_subscribe`, `event_history`, `event_replay`.
 - `tenant_data_inventory`, `tenant_research_data_delete`, `tenant_credentials_remove`, `workspace_cleanup`.

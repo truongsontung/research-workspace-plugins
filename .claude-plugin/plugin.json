@@ -1,6 +1,6 @@
 {
   "name": "research-workspace",
-  "version": "1.0.27",
+  "version": "1.0.28",
   "description": "Research Workspace MCP plugin for Claude, ChatGPT, and Gemini. Supports Free tier (canonical Scientific Visualizer guides via sciviz_skill_search) and Pro tier (sciviz_project for staged Sculta CAD, assembly mates, FEA/thermal/dynamics simulation, and interactive 3D previews, plus optional Kaggle and Modal workflows).",
   "author": {
     "name": "Tung",

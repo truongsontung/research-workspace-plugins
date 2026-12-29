@@ -9,7 +9,7 @@
     {
       "name": "research-workspace",
       "source": "./",
-      "description": "Multi-tenant Research Workspace MCP plugin (v1.0.27) for Kaggle, Modal, Task UI, and Scientific Visualizer product design, staged Sculta CAD, assembly kinematics, engineering simulation, and interactive 3D previews via sciviz_project (Free tier: read-only sciviz_skill_search)."
+      "description": "Multi-tenant Research Workspace MCP plugin (v1.0.28) for Kaggle, Modal, Task UI, and Scientific Visualizer product design, staged Sculta CAD, assembly kinematics, engineering simulation, and interactive 3D previews via sciviz_project (Free tier: read-only sciviz_skill_search)."
     }
   ]
 }
