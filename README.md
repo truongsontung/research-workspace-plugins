@@ -44,7 +44,7 @@ Instead of loading all 81 tool schemas into every conversation turn, Code Mode e
 
 - **Credential-gated discovery:**
   - Unauthenticated or no Kaggle/Modal key → **28 Scientific Visualizer (`sciviz_*`) tools** only.
-  - Authenticated owner or tenant with Kaggle/Modal key → **all 81 tools** (53 Research Workspace + 28 `sciviz_*`) and **3 job-lifecycle events**.
+  - Authenticated Pro tenant (with or without Kaggle/Modal key) → **54 tools on Standard MCP** (53 Research Workspace + unified `sciviz_project`; 52 indexed in Code Mode + 2 passthrough UI tools) and **3 job-lifecycle events**.
 - **OAuth 2.1 + RFC 7591 DCR + PKCE:** Compatible out of the box with Claude, ChatGPT, and Gemini (including Google's `oauth-redirect*.googleusercontent.com` `/r/` and `/a/` proxies).
 - **Modal multi-workspace clarity:** Explicit `workspace` parameter guidance and `gpu_count: 0` reporting for CPU-only Modal jobs.
 - **Native Task UI widget:** `ui://research-workspace/tasks-v7.html` for live monitoring of active and historical jobs in hosts with MCP Apps support.
